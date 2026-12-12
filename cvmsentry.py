@@ -442,16 +442,13 @@ async def connect(vm_obj: dict):
                             if STATE == CollabVMState.LOGGED_IN:
                                 await send_guac(websocket, "admin", "19", user)
                             await asyncio.sleep(0)
-                case ["flag", username, country_code]:
-                    if user in vms[log_label]["users"]:
-                        country_name = pycountry.countries.get(alpha_2=country_code)
-                        vms[log_label]["users"][username]["country"] = (
-                            country_name.name if country_name else "Unknown"
-                        )
-                        log.info(
-                            f"[{log_label}] User '{username}' is from country code '{country_code}' ({vms[log_label]['users'][username]['country']})."
-                        )
-
+                case ["flag", *args]:
+                    for i in range(0, len(args) - 1, 2):
+                        username = args[i]
+                        country = args[i + 1]
+                        if username in vms[log_label]["users"]:
+                            vms[log_label]["users"][username]["country"] = country
+                        log.info(f"[{log_label}] User '{username}' country set to {country}.")
                 case ["turn", _, "0"]:
                     if STATE < CollabVMState.LOGGED_IN:
                         continue
