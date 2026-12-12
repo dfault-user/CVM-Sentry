@@ -430,7 +430,7 @@ async def connect(vm_obj: dict):
                                 await send_guac(websocket, "admin", "19", user)
                             await asyncio.sleep(0)
                         else:
-                            vms[log_label]["users"][user] = {"rank": rank}
+                            vms[log_label]["users"][user] = {"rank": rank, "country": "Unknown", "ip": None}
                             log.info(
                                 f"[{log_label}] User '{user}' connected with rank {rank.name}."
                             )
