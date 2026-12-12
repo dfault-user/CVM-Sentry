@@ -531,6 +531,7 @@ async def connect(vm_obj: dict):
                     log.info(
                         f"({STATE.name} - {log_label}) User '{username}' with IP {ip}"
                     )
+                    vms[log_label]["users"][username]["ip"] = ip
                 case _:
                     if decoded is not None:
                         log.debug(
