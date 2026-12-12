@@ -266,7 +266,7 @@ async def connect(vm_obj: dict):
                     await send_guac(websocket, "nop")
                     await asyncio.sleep(0)
                     for user in vms[log_label]["users"]:
-                        if user["ip"] is None:
+                        if user.get("ip", None) is None:
                             await send_guac(websocket, "admin", "19", user)
                 case ["cap", *enabled_caps]:
                     vms[log_label]["binary_enabled"] = "bin" in enabled_caps
