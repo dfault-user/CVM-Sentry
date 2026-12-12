@@ -1,3 +1,4 @@
+import pycountry
 from typing import List
 from urllib.parse import urlparse
 from cvmlib import (
@@ -142,7 +143,7 @@ async def save_image_async(image, filepath, vm_name, vm_data, current_hash):
             image.save, filepath, format="WEBP", quality=65, method=6, minimize_size=True
         )
         vm_data["last_frame_hash"] = current_hash
-        log.info(f"Saved snapshot of {vm_name} ({datetime.now(timezone.utc).strftime('%H:%M:%S')} UTC)")
+        log.debug(f"Saved snapshot of {vm_name} ({datetime.now(timezone.utc).strftime('%H:%M:%S')} UTC)")
     except Exception as e:
         log.error(f"Failed to save snapshot for {vm_name}: {e}")
 
@@ -216,6 +217,7 @@ async def connect(vm_obj: dict):
         uri=ws_url,
         subprotocols=[Subprotocol("guacamole")],
         origin=Origin(origin),
+	max_size=None,
         user_agent_header="cvmsentry/1 (https://github.com/dfault-user/CVM-Sentry)",
     ) as websocket:
         STATE = CollabVMState.WS_CONNECTED
@@ -440,6 +442,16 @@ async def connect(vm_obj: dict):
                             if STATE == CollabVMState.LOGGED_IN and vm_obj.get("auth") is not None:
                                 await send_guac(websocket, "admin", "19", user)
                             await asyncio.sleep(0)
+                case ["flag", username, country_code]:
+                    if user in vms[log_label]["users"]:
+                        country_name = pycountry.countries.get(alpha_2=country_code)
+                        vms[log_label]["users"][username]["country"] = (
+                            country_name.name if country_name else "Unknown"
+                        )
+                        log.info(
+                            f"[{log_label}] User '{username}' is from country code '{country_code}' ({vms[log_label]['users'][username]['country']})."
+                        )
+
                 case ["turn", _, "0"]:
                     if STATE < CollabVMState.LOGGED_IN:
                         continue
@@ -529,7 +541,7 @@ async def connect(vm_obj: dict):
                     )
                 case ["admin", "19", username, ip]:
                     log.info(
-                        f"({STATE.name} - {log_label}) User '{username}' with IP {ip}"
+                        f"[{log_label}] User '{username}' with IP {ip}"
                     )
                     vms[log_label]["users"][username]["ip"] = ip
                 case _:
