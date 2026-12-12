@@ -447,7 +447,7 @@ async def connect(vm_obj: dict):
                         username = args[i]
                         country = args[i + 1]
                         if username in vms[log_label]["users"]:
-                            country_name = pycountry.countries.get(alpha_2=country_code)
+                            country_name = pycountry.countries.get(alpha_2=country)
                             vms[log_label]["users"][username]["country"] = (
                                 country_name.name if country_name else "Unknown"
                             )
