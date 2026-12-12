@@ -447,7 +447,10 @@ async def connect(vm_obj: dict):
                         username = args[i]
                         country = args[i + 1]
                         if username in vms[log_label]["users"]:
-                            vms[log_label]["users"][username]["country"] = country
+                            country_name = pycountry.countries.get(alpha_2=country_code)
+                            vms[log_label]["users"][username]["country"] = (
+                                country_name.name if country_name else "Unknown"
+                            )
                         log.info(f"[{log_label}] User '{username}' country set to {country}.")
                 case ["turn", _, "0"]:
                     if STATE < CollabVMState.LOGGED_IN:
