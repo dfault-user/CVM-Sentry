@@ -426,7 +426,7 @@ async def connect(vm_obj: dict):
                                 f"[{log_label}] User '{user}' rank updated to {rank.name}."
                             )
 
-                            if STATE == CollabVMState.LOGGED_IN and vm_obj.get("auth") is not None:
+                            if STATE == CollabVMState.LOGGED_IN:
                                 await send_guac(websocket, "admin", "19", user)
                             await asyncio.sleep(0)
                         else:
@@ -439,7 +439,7 @@ async def connect(vm_obj: dict):
                                 "user_join",
                                 username=user,
                             )
-                            if STATE == CollabVMState.LOGGED_IN and vm_obj.get("auth") is not None:
+                            if STATE == CollabVMState.LOGGED_IN:
                                 await send_guac(websocket, "admin", "19", user)
                             await asyncio.sleep(0)
                 case ["flag", username, country_code]:
