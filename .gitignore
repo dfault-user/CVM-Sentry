@@ -1,6 +1,8 @@
 # Cloud9 IDE
 .c9/
 
+# MMDB
+*.mmdb
 # ---> Python
 # Byte-compiled / optimized / DLL files
 __pycache__/

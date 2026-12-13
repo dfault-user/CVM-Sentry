@@ -14,7 +14,7 @@ dependencies = [
     "pillow (>=11.3.0,<12.0.0)",
     "imagehash (>=4.3.2,<5.0.0)",
     "msgpack (>=1.1.0,<2.0.0)",
-    "pycountry (>=26.2.16,<27.0.0)",
+    "maxminddb (>=3.3.0,<4.0.0)",
 ]
 
 

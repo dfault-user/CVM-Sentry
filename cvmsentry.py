@@ -1,4 +1,4 @@
-import pycountry
+import maxminddb as mmdb
 from typing import List
 from urllib.parse import urlparse
 from cvmlib import (
@@ -448,10 +448,7 @@ async def connect(vm_obj: dict):
                         username = args[i]
                         country = args[i + 1]
                         if username in vms[log_label]["users"]:
-                            country_name = pycountry.countries.get(alpha_2=country)
-                            vms[log_label]["users"][username]["country"] = (
-                                country_name.name if country_name else "Unknown"
-                            )
+                            vms[log_label]["users"][username]["country"] = country
                         log.info(f"[{log_label}] User '{username}' country set to {country}.")
                 case ["turn", _, "0"]:
                     if STATE < CollabVMState.LOGGED_IN:
@@ -523,7 +520,7 @@ async def connect(vm_obj: dict):
                                 username=username,
                             )
                             log.info(f"[{log_label}] User '{username}' left.")
-                case ["flag", *args] | ["png", *args] | ["sync", *args]:
+                case ["png", *args] | ["sync", *args]:
                     continue
                 case ["admin", "0"]: # generic auth failure
                     log.info(
@@ -541,10 +538,18 @@ async def connect(vm_obj: dict):
                         f"({STATE.name} - {log_label}) Moderator authentication succeeded with provided password and permissions {permissions}"
                     )
                 case ["admin", "19", username, ip]:
-                    log.info(
-                        f"[{log_label}] User '{username}' with IP {ip}"
-                    )
                     vms[log_label]["users"][username]["ip"] = ip
+
+                    if config.mmdb: 
+                        with mmdb.open_database(config.mmdb) as db:
+                            dbi = db.get(ip)
+                            log.info(f"[{log_label}] {username} is connected on {ip} with {dbi["as_name"]} ({dbi["asn"]}, {dbi["country"]})")
+                            if vms[log_label]["users"][username]["country"] == "Unknown": 
+                                vms[log_label]["users"][username]["country"] = dbi["country_code"]
+                    else: 
+                        log.info(
+                            f"[{log_label}] User '{username}' with IP {ip}"
+                        )
                 case _:
                     if decoded is not None:
                         log.debug(
